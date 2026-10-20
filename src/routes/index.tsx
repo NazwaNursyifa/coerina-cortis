@@ -1,24 +1,437 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import {
+  Heart, Menu, MessageCircle, Minus, Plus, Search, Share2, ShoppingBag, SlidersHorizontal, Sparkles, Star, Trash2, Truck, X,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { CATEGORIES, PRODUCTS, formatRp, unitOf, type Category, type Product } from "@/lib/products";
+import { buildWhatsAppUrl, filterProducts, type SortKey } from "@/lib/catalog";
+import { useStore } from "@/lib/store";
+import { ProductCard } from "@/components/shop/ProductCard";
+import { shareProduct, shareStore } from "@/components/shop/share";
+import lightstick from "@/assets/lightstick.png.asset.json";
+import kaos1 from "@/assets/ftkaos1.png.asset.json";
+import album from "@/assets/ftalbum.png.asset.json";
+import rajut from "@/assets/ftrajut.png.asset.json";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const CHECKOUT_WA = "6281917351293";
+const CONTACT_WA = "6281234567899";
+
 export const Route = createFileRoute("/")({
+  validateSearch: (s: Record<string, unknown>): { product?: string } =>
+    typeof s.product === "string" ? { product: s.product } : {},
+  head: () => ({
+    meta: [
+      { title: "CoerIna — CORTIS-inspired Merch Store" },
+      { name: "description", content: "Your CORTIS Era Starts Here. Kaos, album, photocard, boneka rajut & aksesoris CORTIS-inspired di CoerIna." },
+      { property: "og:title", content: "CoerIna — CORTIS-inspired Merch Store" },
+      { property: "og:description", content: "Your CORTIS Era Starts Here. Find your next fav merch at CoerIna." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const parseRp = (v: string) => {
+  const d = v.replace(/\D/g, "");
+  return d ? Number(d) : null;
+};
+const fmtInput = (v: string) => {
+  const n = parseRp(v);
+  return n == null ? "" : n.toLocaleString("id-ID");
+};
+
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+  const { product: productId } = Route.useSearch();
+  const navigate = useNavigate({ from: "/" });
+  const { cart, favs } = useStore();
+
+  const [query, setQuery] = useState("cortis");
+  const [category, setCategory] = useState<Category | "all">("all");
+  const [sort, setSort] = useState<SortKey>("relevant");
+  const [freeOnly, setFreeOnly] = useState(false);
+  const [minIn, setMinIn] = useState("");
+  const [maxIn, setMaxIn] = useState("");
+  const [price, setPrice] = useState<{ min: number | null; max: number | null }>({ min: null, max: null });
+  const [cartOpen, setCartOpen] = useState(false);
+  const [favOpen, setFavOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const results = useMemo(
+    () => filterProducts(PRODUCTS, { query, category, sort, freeOnly, min: price.min, max: price.max }),
+    [query, category, sort, freeOnly, price],
+  );
+  const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
+  const open = PRODUCTS.find((p) => p.id === productId);
+  const openProduct = (p: Product) => navigate({ search: { product: p.id }, resetScroll: false });
+
+  const goCategory = (c: Category | "all") => {
+    setCategory(c);
+    setMenuOpen(false);
+    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const applyPrice = () => {
+    const min = parseRp(minIn), max = parseRp(maxIn);
+    if (min != null && max != null && min > max) {
+      toast.error("Harga minimum tidak boleh melebihi harga maksimum");
+      return false;
+    }
+    setPrice({ min, max });
+    return true;
+  };
+  const resetFilters = () => {
+    setMinIn(""); setMaxIn(""); setPrice({ min: null, max: null }); setFreeOnly(false);
+  };
+
+  const filterPanel = (
+    <div className="space-y-5">
+      <div>
+        <p className="mb-2 font-display text-sm">HARGA (Rp)</p>
+        <div className="grid grid-cols-2 gap-2">
+          <input inputMode="numeric" placeholder="Min" value={minIn} onChange={(e) => setMinIn(fmtInput(e.target.value))}
+            className="w-full rounded-lg border-2 bg-paper px-3 py-2 text-sm outline-none focus:ring-4 focus:ring-lime" aria-label="Harga minimum" />
+          <input inputMode="numeric" placeholder="Max" value={maxIn} onChange={(e) => setMaxIn(fmtInput(e.target.value))}
+            className="w-full rounded-lg border-2 bg-paper px-3 py-2 text-sm outline-none focus:ring-4 focus:ring-lime" aria-label="Harga maksimum" />
+        </div>
+      </div>
+      <label className="flex cursor-pointer items-center gap-3 text-sm font-bold">
+        <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} className="h-5 w-5 accent-lime" />
+        <Truck className="h-4 w-4" /> Gratis Ongkir Saja
+      </label>
+      <div className="flex gap-2">
+        <button onClick={() => applyPrice() && setFilterOpen(false)} className="flex-1 rounded-lg border-2 bg-lime py-2 text-sm font-bold hover:shadow-brutal">Terapkan Filter</button>
+        <button onClick={resetFilters} className="rounded-lg border-2 bg-paper px-4 py-2 text-sm font-bold hover:bg-muted">Reset</button>
+      </div>
     </div>
+  );
+
+  return (
+    <div className="min-h-screen overflow-x-hidden">
+      {/* Announcement */}
+      <div className="overflow-hidden border-b-2 bg-lime py-1.5">
+        <div className="flex w-max animate-marquee whitespace-nowrap font-display text-xs tracking-wide">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <span key={i} className="px-4">★ HEY CORTIS FANS! WELCOME TO COERINA ★ FIND YOUR NEXT FAV MERCH</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Header */}
+      <header className="sticky top-0 z-40 border-b-2 bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
+          <button className="shrink-0 lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Menu"><Menu /></button>
+          <a href="/" className="flex shrink-0 items-center gap-1 font-display text-xl sm:text-2xl">
+            CoerIna<Sparkles className="h-5 w-5 fill-lime" />
+          </a>
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cari merch CORTIS…"
+              aria-label="Cari produk"
+              className="w-full rounded-full border-2 bg-paper py-2 pl-9 pr-9 text-sm outline-none focus:ring-4 focus:ring-lime"
+            />
+            {query && (
+              <button onClick={() => setQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2" aria-label="Hapus pencarian"><X className="h-4 w-4" /></button>
+            )}
+          </div>
+          <button onClick={() => setFavOpen(true)} className="relative shrink-0 rounded-full border-2 bg-paper p-2 hover:bg-lime" aria-label="Favorit">
+            <Heart className="h-5 w-5" />
+            {favs.length > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 bg-lime px-1 text-[10px] font-bold">{favs.length}</span>}
+          </button>
+          <button onClick={() => setCartOpen(true)} className="relative shrink-0 rounded-full border-2 bg-lime p-2 hover:shadow-brutal" aria-label="Keranjang">
+            <ShoppingBag className="h-5 w-5" />
+            {cartCount > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 bg-ink px-1 text-[10px] font-bold text-paper">{cartCount}</span>}
+          </button>
+        </div>
+        <nav className="mx-auto hidden max-w-7xl gap-5 px-4 pb-2 text-sm font-bold lg:flex">
+          {CATEGORIES.map((c) => (
+            <button key={c.name} onClick={() => goCategory(c.name)} className="decoration-lime decoration-4 underline-offset-4 hover:underline">{c.name}</button>
+          ))}
+          <button onClick={shareStore} className="ml-auto flex items-center gap-1 hover:underline"><Share2 className="h-4 w-4" />Share Store</button>
+        </nav>
+      </header>
+
+      {/* Hero */}
+      <section className="relative border-b-2">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 md:grid-cols-2 md:py-16">
+          <div className="animate-rise">
+            <p className="mb-3 inline-block -rotate-1 border-2 bg-paper px-3 py-1 font-display text-xs">★ THE CORTIS MERCH EDIT</p>
+            <h1 className="font-display text-4xl leading-[0.95] sm:text-6xl lg:text-7xl">
+              YOUR FAVS.<br /><span className="bg-lime px-1">YOUR STYLE.</span><br />YOUR ERA.
+            </h1>
+            <p className="mt-5 max-w-md text-base">From everyday fits to collectible treasures. Find your CORTIS-inspired essentials at CoerIna.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button onClick={() => goCategory("all")} className="rounded-full border-2 bg-ink px-6 py-3 font-display text-sm text-paper transition-all hover:-translate-y-0.5 hover:bg-lime hover:text-ink hover:shadow-brutal">SHOP THE COLLECTION</button>
+              <button onClick={() => document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" })} className="rounded-full border-2 bg-paper px-6 py-3 font-display text-sm transition-all hover:-translate-y-0.5 hover:shadow-brutal">EXPLORE MERCH</button>
+            </div>
+            <p className="mt-6 font-hand text-lg">made for the fandom ✶ CORTIS-inspired</p>
+          </div>
+          <div className="relative mx-auto h-[320px] w-full max-w-md animate-rise sm:h-[420px]" style={{ animationDelay: "150ms" }}>
+            <Collage src={lightstick.url} className="left-[28%] top-0 z-20 w-[48%] rotate-3" tape />
+            <Collage src={kaos1.url} className="left-0 top-[18%] z-10 w-[42%] -rotate-6" />
+            <Collage src={album.url} className="right-0 top-[30%] z-10 w-[40%] rotate-6" tape />
+            <Collage src={rajut.url} className="bottom-0 left-[14%] z-30 w-[34%] -rotate-3" />
+            <Sticker className="right-[4%] top-[4%] rotate-12 bg-lime">FAN FAVES</Sticker>
+            <Sticker className="bottom-[8%] right-[6%] -rotate-6 bg-mint">COLLECT YOUR ERA</Sticker>
+            <Sticker className="left-0 top-0 -rotate-12 bg-paper">MADE FOR THE FANDOM</Sticker>
+            <span className="absolute bottom-[38%] left-[46%] z-40 font-display text-4xl">✶</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Categories */}
+      <section id="categories" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-8">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
+          <Chip active={category === "all"} onClick={() => setCategory("all")} icon="✶" label="Semua Produk" count={PRODUCTS.length} />
+          {CATEGORIES.map((c) => (
+            <Chip key={c.name} active={category === c.name} onClick={() => setCategory(c.name)} icon={c.icon} label={c.name}
+              count={PRODUCTS.filter((p) => p.category === c.name).length} />
+          ))}
+        </div>
+      </section>
+
+      {/* Catalog */}
+      <section id="catalog" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-8">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-display text-2xl sm:text-3xl">
+              {category === "all" ? "CORTIS MERCH FINDS" : category.toUpperCase()}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {results.length} produk ditemukan{query.trim() && <> untuk “<b className="text-foreground">{query.trim()}</b>”</>}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setFilterOpen(true)} className="flex items-center gap-1.5 rounded-full border-2 bg-paper px-4 py-2 text-sm font-bold hover:bg-lime lg:hidden">
+              <SlidersHorizontal className="h-4 w-4" /> Filter
+            </button>
+            <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Urutkan"
+              className="rounded-full border-2 bg-paper px-4 py-2 text-sm font-bold outline-none focus:ring-4 focus:ring-lime">
+              <option value="relevant">Paling relevan</option>
+              <option value="price-asc">Harga terendah</option>
+              <option value="price-desc">Harga tertinggi</option>
+              <option value="newest">Terbaru</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+          <aside className="hidden h-fit rounded-xl border-2 bg-card p-4 shadow-brutal lg:sticky lg:top-32 lg:block">
+            <p className="mb-4 flex items-center gap-2 font-display"><SlidersHorizontal className="h-4 w-4" /> FILTER</p>
+            {filterPanel}
+          </aside>
+
+          {results.length ? (
+            <div key={`${category}-${sort}-${freeOnly}-${price.min}-${price.max}`} className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+              {results.map((p, i) => <ProductCard key={p.id} p={p} index={i} onOpen={() => openProduct(p)} />)}
+            </div>
+          ) : (
+            <div className="grid place-items-center rounded-xl border-2 border-dashed bg-card px-6 py-16 text-center">
+              <div className="mb-4 grid h-20 w-20 rotate-6 place-items-center rounded-2xl border-2 bg-lime shadow-brutal"><Search className="h-9 w-9" /></div>
+              <p className="font-display text-xl">Oops! No merch found.</p>
+              <p className="text-sm text-muted-foreground">Try another keyword.</p>
+              <button onClick={() => { setQuery(""); setCategory("all"); resetFilters(); }} className="mt-4 rounded-full border-2 bg-paper px-5 py-2 text-sm font-bold hover:bg-lime">Reset pencarian</button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="mt-10 border-t-2 bg-ink text-paper">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <p className="flex items-center gap-1 font-display text-2xl text-lime">CoerIna<Sparkles className="h-5 w-5" /></p>
+            <p className="mt-1 font-hand">Your CORTIS Era Starts Here.</p>
+            <p className="mt-3 text-sm opacity-80">Your little corner for CORTIS-inspired merchandise, collectible finds, and everyday fandom essentials.</p>
+          </div>
+          <div>
+            <p className="mb-3 font-display text-sm text-lime">KATEGORI</p>
+            <ul className="space-y-1.5 text-sm">
+              {CATEGORIES.map((c) => <li key={c.name}><button onClick={() => goCategory(c.name)} className="hover:text-lime">{c.name}</button></li>)}
+            </ul>
+          </div>
+          <div>
+            <p className="mb-3 font-display text-sm text-lime">ALAMAT PENJUAL</p>
+            <p className="text-sm opacity-90">Jl. Karang Anyar Gambut Rumah Putih Depan Bengkel Mufakat</p>
+          </div>
+          <div>
+            <p className="mb-3 font-display text-sm text-lime">KONTAK</p>
+            <p className="text-sm">Kak Sari — 081234567899</p>
+            <a href={`https://wa.me/${CONTACT_WA}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full border-2 border-lime bg-lime px-4 py-2 text-sm font-bold text-ink hover:bg-transparent hover:text-lime">
+              <MessageCircle className="h-4 w-4" /> Chat WhatsApp
+            </a>
+            <button onClick={shareStore} className="mt-3 flex items-center gap-1.5 text-sm hover:text-lime"><Share2 className="h-4 w-4" /> Share Store</button>
+          </div>
+        </div>
+        <div className="border-t border-paper/20 px-4 py-4 text-center text-xs opacity-70">
+          © 2026 CoerIna. Made with love for the fandom. · CORTIS-inspired merchandise · rating bersifat contoh
+        </div>
+      </footer>
+
+      {/* Mobile menu */}
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="border-r-2 bg-background">
+          <SheetHeader><SheetTitle className="font-display text-2xl">CoerIna ✶</SheetTitle></SheetHeader>
+          <div className="mt-4 flex flex-col gap-2 px-4">
+            <button onClick={() => goCategory("all")} className="rounded-lg border-2 bg-lime px-4 py-3 text-left font-bold">Semua Produk</button>
+            {CATEGORIES.map((c) => <button key={c.name} onClick={() => goCategory(c.name)} className="rounded-lg border-2 bg-paper px-4 py-3 text-left font-bold">{c.icon} {c.name}</button>)}
+            <button onClick={shareStore} className="mt-2 flex items-center gap-2 px-1 font-bold"><Share2 className="h-4 w-4" />Share Store</button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Mobile filter */}
+      <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
+        <SheetContent side="bottom" className="rounded-t-2xl border-t-2 bg-background px-4 pb-8">
+          <SheetHeader className="px-0"><SheetTitle className="font-display">FILTER</SheetTitle></SheetHeader>
+          {filterPanel}
+        </SheetContent>
+      </Sheet>
+
+      <CartSheet open={cartOpen} onOpenChange={setCartOpen} />
+      <FavSheet open={favOpen} onOpenChange={setFavOpen} onOpenProduct={(p) => { setFavOpen(false); openProduct(p); }} />
+      <ProductDialog product={open} onClose={() => navigate({ search: {}, resetScroll: false })} />
+    </div>
+  );
+}
+
+function Collage({ src, className, tape }: { src: string; className: string; tape?: boolean }) {
+  return (
+    <div className={`absolute aspect-[4/5] border-2 bg-paper p-1.5 shadow-brutal ${className}`}>
+      {tape && <span className="absolute -top-3 left-1/2 h-5 w-14 -translate-x-1/2 rotate-[-4deg] bg-mint/80" />}
+      <img src={src} alt="" className="h-full w-full object-cover" />
+    </div>
+  );
+}
+function Sticker({ children, className }: { children: string; className: string }) {
+  return <span className={`absolute z-40 rounded-full border-2 px-3 py-1 font-display text-[10px] shadow-brutal sm:text-xs ${className}`}>{children}</span>;
+}
+function Chip({ active, onClick, icon, label, count }: { active: boolean; onClick: () => void; icon: string; label: string; count: number }) {
+  return (
+    <button onClick={onClick} aria-pressed={active}
+      className={`flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-bold transition-all hover:-translate-y-0.5 ${active ? "bg-lime shadow-brutal" : "bg-paper hover:bg-mint"}`}>
+      <span>{icon}</span>{label}<span className="rounded-full bg-ink px-2 text-[11px] text-paper">{count}</span>
+    </button>
+  );
+}
+
+function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const { cart, setQty, remove } = useStore();
+  const items = Object.entries(cart).map(([id, qty]) => ({ p: PRODUCTS.find((x) => x.id === id), qty })).filter((i): i is { p: Product; qty: number } => !!i.p);
+  const subtotal = items.reduce((s, i) => s + i.p.price * i.qty, 0);
+  const wa = buildWhatsAppUrl(CHECKOUT_WA, items.map((i) => ({ name: i.p.name, price: i.p.price, qty: i.qty })));
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="flex w-full flex-col border-l-2 bg-background sm:max-w-md">
+        <SheetHeader><SheetTitle className="font-display text-xl">YOUR CART</SheetTitle></SheetHeader>
+        {items.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+            <div className="grid h-20 w-20 -rotate-6 place-items-center rounded-2xl border-2 bg-mint shadow-brutal"><ShoppingBag className="h-9 w-9" /></div>
+            <p className="font-display">Your cart is looking a little empty.</p>
+            <button onClick={() => onOpenChange(false)} className="rounded-full border-2 bg-lime px-5 py-2 text-sm font-bold">Continue Shopping</button>
+          </div>
+        ) : (
+          <>
+            <div className="flex-1 space-y-3 overflow-y-auto px-4">
+              {items.map(({ p, qty }) => (
+                <div key={p.id} className="flex gap-3 rounded-xl border-2 bg-card p-2">
+                  <img src={p.image} alt={p.name} className="h-20 w-16 shrink-0 rounded-md border-2 object-cover" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold">{p.name}</p>
+                    <p className="text-sm">{formatRp(p.price)}</p>
+                    <div className="mt-1 flex items-center gap-2">
+                      <button onClick={() => setQty(p.id, qty - 1)} className="rounded border-2 p-0.5" aria-label="Kurangi"><Minus className="h-3.5 w-3.5" /></button>
+                      <span className="w-6 text-center text-sm font-bold">{qty}</span>
+                      <button onClick={() => setQty(p.id, qty + 1)} className="rounded border-2 bg-lime p-0.5" aria-label="Tambah"><Plus className="h-3.5 w-3.5" /></button>
+                      <button onClick={() => remove(p.id)} className="ml-auto p-1 hover:text-destructive" aria-label="Hapus"><Trash2 className="h-4 w-4" /></button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="space-y-2 border-t-2 p-4">
+              <div className="flex justify-between font-display"><span>SUBTOTAL</span><span>{formatRp(subtotal)}</span></div>
+              <p className="text-xs text-muted-foreground">Ongkir dikonfirmasi penjual via WhatsApp.</p>
+              <a href={wa} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-full border-2 bg-lime py-3 font-display text-sm hover:shadow-brutal">
+                <MessageCircle className="h-4 w-4" /> Checkout via WhatsApp
+              </a>
+              <button onClick={() => onOpenChange(false)} className="w-full rounded-full border-2 bg-paper py-2 text-sm font-bold">Continue Shopping</button>
+            </div>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function FavSheet({ open, onOpenChange, onOpenProduct }: { open: boolean; onOpenChange: (v: boolean) => void; onOpenProduct: (p: Product) => void }) {
+  const { favs, toggleFav, add } = useStore();
+  const items = PRODUCTS.filter((p) => favs.includes(p.id));
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="flex w-full flex-col border-l-2 bg-background sm:max-w-md">
+        <SheetHeader><SheetTitle className="font-display text-xl">MY FAVORITES ({items.length})</SheetTitle></SheetHeader>
+        {items.length === 0 ? (
+          <p className="px-6 py-10 text-center text-sm text-muted-foreground">Belum ada favorit. Tap ♥ di produk yang kamu suka!</p>
+        ) : (
+          <div className="flex-1 space-y-3 overflow-y-auto px-4 pb-4">
+            {items.map((p) => (
+              <div key={p.id} className="flex gap-3 rounded-xl border-2 bg-card p-2">
+                <button onClick={() => onOpenProduct(p)} className="shrink-0"><img src={p.image} alt={p.name} className="h-20 w-16 rounded-md border-2 object-cover" /></button>
+                <div className="min-w-0 flex-1">
+                  <button onClick={() => onOpenProduct(p)} className="block truncate text-left text-sm font-bold hover:underline">{p.name}</button>
+                  <p className="text-sm">{formatRp(p.price)}</p>
+                  <div className="mt-1 flex gap-2">
+                    <button onClick={() => { add(p.id); toast.success("Masuk keranjang!"); }} className="rounded-full border-2 bg-lime px-3 py-1 text-xs font-bold">Add to Cart</button>
+                    <button onClick={() => toggleFav(p.id)} className="text-xs underline">Hapus</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function ProductDialog({ product: p, onClose }: { product?: Product; onClose: () => void }) {
+  const { favs, toggleFav, add } = useStore();
+  if (!p) return null;
+  const fav = favs.includes(p.id);
+  const wa = buildWhatsAppUrl(CHECKOUT_WA, [{ name: p.name, price: p.price, qty: 1 }]);
+  return (
+    <Dialog open onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto border-2 bg-background p-0 shadow-brutal-lg">
+        <div className="grid md:grid-cols-2">
+          <div className="aspect-[4/5] border-b-2 bg-mint md:border-b-0 md:border-r-2">
+            <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+          </div>
+          <div className="flex flex-col gap-3 p-5">
+            <span className="w-fit rounded-full border-2 bg-paper px-2 py-0.5 text-[11px] font-bold uppercase">{p.category}</span>
+            <DialogTitle className="font-display text-2xl leading-tight">{p.name}</DialogTitle>
+            <div className="flex items-center gap-1 text-sm"><Star className="h-4 w-4" fill="currentColor" /><b>{p.rating}</b><span className="text-muted-foreground">({p.reviewCount} ulasan · contoh)</span></div>
+            <p className="font-display text-2xl">{formatRp(p.price)} <span className="font-sans text-sm font-normal text-muted-foreground">{unitOf(p.category)}</span></p>
+            <p className="text-sm">{p.description}</p>
+            <p className="flex items-center gap-1.5 text-sm font-bold"><Truck className="h-4 w-4" />{p.freeShipping ? "Gratis Ongkir" : "Ongkir dikonfirmasi penjual"}</p>
+            <div className="mt-auto grid gap-2 pt-2">
+              <button onClick={() => { add(p.id); toast.success(`${p.name} masuk keranjang!`); }} className="flex items-center justify-center gap-2 rounded-full border-2 bg-lime py-3 font-display text-sm hover:shadow-brutal"><ShoppingBag className="h-4 w-4" />Add to Cart</button>
+              <a href={wa} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-full border-2 bg-ink py-3 font-display text-sm text-paper"><MessageCircle className="h-4 w-4" />Beli via WhatsApp</a>
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={() => toggleFav(p.id)} className={`flex items-center justify-center gap-1.5 rounded-full border-2 py-2 text-sm font-bold ${fav ? "bg-lime" : "bg-paper"}`}><Heart className="h-4 w-4" fill={fav ? "currentColor" : "none"} />{fav ? "Favorit" : "Favoritkan"}</button>
+                <button onClick={() => shareProduct(p)} className="flex items-center justify-center gap-1.5 rounded-full border-2 bg-paper py-2 text-sm font-bold"><Share2 className="h-4 w-4" />Share</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
