@@ -4,6 +4,14 @@ import album from "@/assets/ftalbum.png.asset.json";
 import photocard from "@/assets/ftphotocard.png.asset.json";
 import rajut from "@/assets/ftrajut.png.asset.json";
 import strap from "@/assets/ftstrap.png.asset.json";
+import hairpin from "@/assets/hairpin.jpg.asset.json";
+import lipbalm from "@/assets/lipbalm.jpg.asset.json";
+import collection from "@/assets/collection.jpg.asset.json";
+import greengreencd from "@/assets/greengreencd.jpg.asset.json";
+import ballplush from "@/assets/ballplush.jpg.asset.json";
+import graphictee from "@/assets/graphictee.jpg.asset.json";
+import tumbler from "@/assets/tumbler.jpg.asset.json";
+import pouch from "@/assets/pouch.jpg.asset.json";
 
 export type Category = "Kaos" | "Album" | "Photocard & Stiker" | "Boneka Rajut" | "Gantungan & Aksesoris";
 
@@ -92,6 +100,24 @@ export const PRODUCTS: Product[] = [
     ["CORTIS Mini Bag Charm", 90000, 4.7, 43, true, "2026-06-24"],
     ["CORTIS Collector Keyring", 65000, 4.6, 29, false, "2026-05-01"],
   ], () => strap.url, "aksesoris kecil untuk HP, tas, dan kunci kamu."),
+  ...make("Kaos", "kaos-new", [
+    ["CORTIS Face Print Washed Tee", 189000, 4.8, 24, true, "2026-10-20", "NEW DROP"],
+  ], () => graphictee.url, "kaos washed dengan print wajah artistik ala streetwear."),
+  ...make("Album", "album-new", [
+    ["CORTIS GREENGREEN Blue Lips Lip Balm Ver.", 329000, 4.9, 31, true, "2026-10-20", "NEW DROP"],
+    ["CORTIS GREENGREEN CD Album", 279000, 4.8, 27, false, "2026-10-19"],
+    ["CORTIS Collector Merch Bundle", 399000, 4.9, 18, true, "2026-10-18", "FAN FAVE"],
+  ], (i) => [lipbalm.url, greengreencd.url, collection.url][i]!, "edisi spesial untuk melengkapi koleksi GREENGREEN kamu."),
+  ...make("Photocard & Stiker", "pc-new", [
+    ["CORTIS Photocard Transparent Pouch Keyring", 55000, 4.8, 22, false, "2026-10-20", "NEW DROP"],
+  ], () => pouch.url, "pouch transparan dengan gantungan untuk menyimpan photocard favoritmu."),
+  ...make("Boneka Rajut", "rajut-new", [
+    ["CORTIS Ball Plush Keyring", 95000, 4.9, 29, true, "2026-10-20", "NEW DROP"],
+  ], () => ballplush.url, "boneka bulu lembut dengan ring gantungan, lucu untuk tas."),
+  ...make("Gantungan & Aksesoris", "acc-new", [
+    ["CORTIS Member Name Hairpin Set", 45000, 4.8, 33, false, "2026-10-20", "NEW DROP"],
+    ["CORTIS Member Tumbler + Free Photocard", 85000, 4.7, 26, true, "2026-10-19"],
+  ], (i) => [hairpin.url, tumbler.url][i]!, "aksesoris harian bertema member CORTIS."),
 ];
 
 export const unitOf = (c: Category) => CATEGORIES.find((x) => x.name === c)!.unit;

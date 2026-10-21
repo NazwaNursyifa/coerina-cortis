@@ -263,7 +263,7 @@ function Index() {
           </div>
           <div>
             <p className="mb-3 font-display text-sm text-lime">KONTAK</p>
-            <p className="text-sm">Kak Sari — 081234567899</p>
+            <p className="text-sm">Kak Awa — 081234567899</p>
             <a href={`https://wa.me/${CONTACT_WA}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full border-2 border-lime bg-lime px-4 py-2 text-sm font-bold text-ink hover:bg-transparent hover:text-lime">
               <MessageCircle className="h-4 w-4" /> Chat WhatsApp
             </a>
