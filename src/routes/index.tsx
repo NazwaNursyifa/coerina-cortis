@@ -21,7 +21,7 @@ const CONTACT_WA = "6281234567899";
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { product?: string } =>
-    typeof s.product === "string" ? { product: s.product } : {},
+    typeof s["product"] === "string" ? { product: s["product"] } : {},
   head: () => ({
     meta: [
       { title: "CoerIna — CORTIS-inspired Merch Store" },
@@ -402,7 +402,7 @@ function FavSheet({ open, onOpenChange, onOpenProduct }: { open: boolean; onOpen
   );
 }
 
-function ProductDialog({ product: p, onClose }: { product?: Product; onClose: () => void }) {
+function ProductDialog({ product: p, onClose }: { product?: Product | undefined; onClose: () => void }) {
   const { favs, toggleFav, add } = useStore();
   if (!p) return null;
   const fav = favs.includes(p.id);
