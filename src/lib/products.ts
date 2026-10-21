@@ -28,7 +28,7 @@ export interface Product {
   freeShipping: boolean;
   createdAt: string;
   description: string;
-  badge?: Badge;
+  badge?: Badge | undefined;
   featured: number;
 }
 

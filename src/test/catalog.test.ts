@@ -16,8 +16,8 @@ describe("catalog", () => {
       "Boneka Rajut": [45000, 120000], "Gantungan & Aksesoris": [35000, 90000],
     };
     for (const p of PRODUCTS) {
-      expect(p.price).toBeGreaterThanOrEqual(r[p.category][0]);
-      expect(p.price).toBeLessThanOrEqual(r[p.category][1]);
+      expect(p.price).toBeGreaterThanOrEqual(r[p.category]![0]);
+      expect(p.price).toBeLessThanOrEqual(r[p.category]![1]);
     }
   });
   it("search 'cortis' is case-insensitive and finds all", () => {
@@ -31,8 +31,8 @@ describe("catalog", () => {
   });
   it("sorts by price ascending", () => {
     const res = filterProducts(PRODUCTS, { ...base, sort: "price-asc" });
-    expect(res[0].price).toBe(15000);
-    expect(res[30].price).toBe(450000);
+    expect(res[0]!.price).toBe(15000);
+    expect(res[30]!.price).toBe(450000);
   });
   it("whatsapp url uses checkout number", () => {
     expect(buildWhatsAppUrl("6281917351293", [{ name: "A", price: 1000, qty: 2 }])).toMatch(/^https:\/\/wa\.me\/6281917351293\?text=/);
