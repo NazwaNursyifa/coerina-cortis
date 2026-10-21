@@ -4,6 +4,14 @@ import album from "@/assets/ftalbum.png.asset.json";
 import photocard from "@/assets/ftphotocard.png.asset.json";
 import rajut from "@/assets/ftrajut.png.asset.json";
 import strap from "@/assets/ftstrap.png.asset.json";
+import hairpin from "@/assets/hairpin.jpg.asset.json";
+import lipbalm from "@/assets/lipbalm.jpg.asset.json";
+import collection from "@/assets/collection.jpg.asset.json";
+import greengreencd from "@/assets/greengreencd.jpg.asset.json";
+import ballplush from "@/assets/ballplush.jpg.asset.json";
+import graphictee from "@/assets/graphictee.jpg.asset.json";
+import tumbler from "@/assets/tumbler.jpg.asset.json";
+import pouch from "@/assets/pouch.jpg.asset.json";
 
 export type Category = "Kaos" | "Album" | "Photocard & Stiker" | "Boneka Rajut" | "Gantungan & Aksesoris";
 
