@@ -12,8 +12,6 @@ import ballplush from "@/assets/ballplush.jpg.asset.json";
 import graphictee from "@/assets/graphictee.jpg.asset.json";
 import tumbler from "@/assets/tumbler.jpg.asset.json";
 import pouch from "@/assets/pouch.jpg.asset.json";
-import tumbler from "@/assets/tumbler.jpg.asset.json";
-import pouch from "@/assets/pouch.jpg.asset.json";
 
 export type Category = "Kaos" | "Album" | "Photocard & Stiker" | "Boneka Rajut" | "Gantungan & Aksesoris";
 
