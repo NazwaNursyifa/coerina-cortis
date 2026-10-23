@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Heart, Menu, MessageCircle, Minus, Plus, Search, Share2, ShoppingBag, SlidersHorizontal, Sparkles, Star, Trash2, Truck, X,
 } from "lucide-react";
@@ -113,7 +113,7 @@ function Index() {
       <div className="overflow-hidden border-b-2 bg-lime py-1.5">
         <div className="flex w-max animate-marquee whitespace-nowrap font-display text-xs tracking-wide">
           {Array.from({ length: 8 }).map((_, i) => (
-            <span key={i} className="px-4">★ HEY CORTIS FANS! WELCOME TO COERINA ★ FIND YOUR NEXT FAV MERCH</span>
+            <span key={i} className="px-4">CORTIS-INSPIRED ✳ STREETWEAR ✳ COLLECT YOUR FAVS ✳ COERINA ✳</span>
           ))}
         </div>
       </div>
@@ -143,8 +143,8 @@ function Index() {
             {favs.length > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 bg-lime px-1 text-[10px] font-bold">{favs.length}</span>}
           </button>
           <button onClick={() => setCartOpen(true)} className="relative shrink-0 rounded-full border-2 bg-lime p-2 hover:shadow-brutal" aria-label="Keranjang">
-            <ShoppingBag className="h-5 w-5" />
-            {cartCount > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 bg-ink px-1 text-[10px] font-bold text-paper">{cartCount}</span>}
+            <ShoppingBag key={cartCount} className={`h-5 w-5 ${cartCount ? "animate-pop" : ""}`} />
+            {cartCount > 0 && <span key={`n-${cartCount}`} className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 animate-bounce-in place-items-center rounded-full border-2 bg-ink px-1 text-[10px] font-bold text-paper">{cartCount}</span>}
           </button>
         </div>
         <nav className="mx-auto hidden max-w-7xl gap-5 px-4 pb-2 text-sm font-bold lg:flex">
@@ -158,21 +158,25 @@ function Index() {
       {/* Hero */}
       <section className="relative border-b-2">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 md:grid-cols-2 md:py-16">
-          <div className="animate-rise">
-            <p className="mb-3 inline-block -rotate-1 border-2 bg-paper px-3 py-1 font-display text-xs">★ THE CORTIS MERCH EDIT</p>
+          <div>
+            <p className="mb-3 inline-block -rotate-1 animate-rise border-2 bg-paper px-3 py-1 font-display text-xs">★ THE CORTIS MERCH EDIT</p>
             <h1 className="font-display text-4xl leading-[0.95] sm:text-6xl lg:text-7xl">
-              YOUR FAVS.<br /><span className="bg-lime px-1">YOUR STYLE.</span><br />YOUR ERA.
+              <span className="block animate-rise">YOUR FAVS.</span>
+              <span className="block animate-rise" style={{ animationDelay: "120ms" }}><span className="bg-lime px-1">YOUR STYLE.</span></span>
+              <span className="block animate-rise" style={{ animationDelay: "240ms" }}>YOUR ERA.</span>
             </h1>
-            <p className="mt-5 max-w-md text-base">From everyday fits to collectible treasures. Find your CORTIS-inspired essentials at CoerIna.</p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <p className="mt-5 max-w-md animate-rise text-base" style={{ animationDelay: "360ms" }}>From everyday fits to collectible treasures. Find your CORTIS-inspired essentials at CoerIna.</p>
+            <div className="mt-6 flex animate-rise flex-wrap gap-3" style={{ animationDelay: "460ms" }}>
               <button onClick={() => goCategory("all")} className="rounded-full border-2 bg-ink px-6 py-3 font-display text-sm text-paper transition-all hover:-translate-y-0.5 hover:bg-lime hover:text-ink hover:shadow-brutal">SHOP THE COLLECTION</button>
               <button onClick={() => document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" })} className="rounded-full border-2 bg-paper px-6 py-3 font-display text-sm transition-all hover:-translate-y-0.5 hover:shadow-brutal">EXPLORE MERCH</button>
             </div>
-            <p className="mt-6 font-hand text-lg">made for the fandom ✶ CORTIS-inspired</p>
+            <p className="mt-6 animate-rise font-hand text-lg" style={{ animationDelay: "540ms" }}>made for the fandom ✶ CORTIS-inspired</p>
           </div>
           <div className="relative mx-auto w-full max-w-lg animate-rise" style={{ animationDelay: "150ms" }}>
             <div className="relative -rotate-1 border-2 bg-paper p-2 shadow-brutal">
-              <img src={cortisBanner.url} alt="CORTIS — Color Outside The Lines" className="w-full border-2 object-cover" />
+              <div className="overflow-hidden border-2">
+                <img src={cortisBanner.url} alt="CORTIS — Color Outside The Lines" className="w-full animate-zoom-in object-cover" />
+              </div>
               <span className="absolute -top-3 left-6 h-6 w-20 -rotate-3 bg-lime/70" />
               <span className="absolute -bottom-3 right-6 h-6 w-20 rotate-2 bg-mint/70" />
             </div>
