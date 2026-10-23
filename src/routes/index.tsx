@@ -12,6 +12,7 @@ import { useStore } from "@/lib/store";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { shareProduct, shareStore } from "@/components/shop/share";
 import lightstick from "@/assets/lightstick.png.asset.json";
+import cortisBanner from "@/assets/cortis-banner.jpg.asset.json";
 import kaos1 from "@/assets/ftkaos1.png.asset.json";
 import album from "@/assets/ftalbum.png.asset.json";
 import rajut from "@/assets/ftrajut.png.asset.json";
@@ -173,15 +174,15 @@ function Index() {
             </div>
             <p className="mt-6 font-hand text-lg">made for the fandom ✶ CORTIS-inspired</p>
           </div>
-          <div className="relative mx-auto h-[320px] w-full max-w-md animate-rise sm:h-[420px]" style={{ animationDelay: "150ms" }}>
-            <Collage src={lightstick.url} className="left-[28%] top-0 z-20 w-[48%] rotate-3" tape />
-            <Collage src={kaos1.url} className="left-0 top-[18%] z-10 w-[42%] -rotate-6" />
-            <Collage src={album.url} className="right-0 top-[30%] z-10 w-[40%] rotate-6" tape />
-            <Collage src={rajut.url} className="bottom-0 left-[14%] z-30 w-[34%] -rotate-3" />
-            <Sticker className="right-[4%] top-[4%] rotate-12 bg-lime">FAN FAVES</Sticker>
-            <Sticker className="bottom-[8%] right-[6%] -rotate-6 bg-mint">COLLECT YOUR ERA</Sticker>
-            <Sticker className="left-0 top-0 -rotate-12 bg-paper">MADE FOR THE FANDOM</Sticker>
-            <span className="absolute bottom-[38%] left-[46%] z-40 font-display text-4xl">✶</span>
+          <div className="relative mx-auto w-full max-w-lg animate-rise" style={{ animationDelay: "150ms" }}>
+            <div className="relative -rotate-1 border-2 bg-paper p-2 shadow-brutal">
+              <img src={cortisBanner.url} alt="CORTIS — Color Outside The Lines" className="w-full border-2 object-cover" />
+              <span className="absolute -top-3 left-6 h-6 w-20 -rotate-3 bg-lime/70" />
+              <span className="absolute -bottom-3 right-6 h-6 w-20 rotate-2 bg-mint/70" />
+            </div>
+            <Sticker className="-right-3 -top-4 rotate-12 bg-lime">FAN FAVES</Sticker>
+            <Sticker className="-bottom-4 -left-2 -rotate-6 bg-mint">COLLECT YOUR ERA</Sticker>
+            <span className="absolute -left-5 top-1/3 z-40 font-display text-4xl">✶</span>
           </div>
         </div>
       </section>
