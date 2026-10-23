@@ -1,4 +1,4 @@
-import { Heart, Share2, ShoppingBag, Star, Truck } from "lucide-react";
+import { Check, Heart, Share2, ShoppingBag, Star, Truck } from "lucide-react";
 import { useState } from "react";
 import { formatRp, type Product } from "@/lib/products";
 import { useStore } from "@/lib/store";
@@ -9,6 +9,15 @@ export function ProductCard({ p, index, onOpen }: { p: Product; index: number; o
   const { favs, toggleFav, add } = useStore();
   const fav = favs.includes(p.id);
   const [popKey, setPopKey] = useState(0);
+  const [added, setAdded] = useState(false);
+
+  const handleAdd = () => {
+    if (added) return;
+    add(p.id);
+    setAdded(true);
+    toast.success(`${p.name} masuk keranjang!`);
+    window.setTimeout(() => setAdded(false), 1400);
+  };
 
   return (
     <article
@@ -73,13 +82,16 @@ export function ProductCard({ p, index, onOpen }: { p: Product; index: number; o
           <p className="h-[16.5px]" />
         )}
         <button
-          onClick={() => {
-            add(p.id);
-            toast.success(`${p.name} masuk keranjang!`);
-          }}
-          className="mt-auto flex items-center justify-center gap-1.5 rounded-lg border-2 bg-lime py-2 text-xs font-bold transition-all md:translate-y-1 md:opacity-80 md:group-hover:translate-y-0 md:group-hover:opacity-100 hover:shadow-brutal"
+          onClick={handleAdd}
+          disabled={added}
+          aria-live="polite"
+          className={`mt-auto flex items-center justify-center gap-1.5 rounded-lg border-2 py-2 text-xs font-bold transition-all duration-300 md:translate-y-1 md:opacity-80 md:group-hover:translate-y-0 md:group-hover:opacity-100 hover:shadow-brutal ${added ? "bg-mint" : "bg-lime"}`}
         >
-          <ShoppingBag className="h-4 w-4" /> Add to Cart
+          {added ? (
+            <><Check key="check" className="h-4 w-4 animate-bounce-in" /> Added ✓</>
+          ) : (
+            <><ShoppingBag className="h-4 w-4" /> Add to Cart</>
+          )}
         </button>
       </div>
     </article>
