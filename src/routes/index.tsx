@@ -189,18 +189,18 @@ function Index() {
 
       {/* Categories */}
       <section id="categories" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-8">
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
+        <Reveal className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
           <Chip active={category === "all"} onClick={() => setCategory("all")} icon="✶" label="Semua Produk" count={PRODUCTS.length} />
           {CATEGORIES.map((c) => (
             <Chip key={c.name} active={category === c.name} onClick={() => setCategory(c.name)} icon={c.icon} label={c.name}
               count={PRODUCTS.filter((p) => p.category === c.name).length} />
           ))}
-        </div>
+        </Reveal>
       </section>
 
       {/* Catalog */}
       <section id="catalog" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-8">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <Reveal className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-2xl sm:text-3xl">
               {category === "all" ? "CORTIS MERCH FINDS" : category.toUpperCase()}
@@ -221,7 +221,7 @@ function Index() {
               <option value="newest">Terbaru</option>
             </select>
           </div>
-        </div>
+        </Reveal>
 
         <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
           <aside className="hidden h-fit rounded-xl border-2 bg-card p-4 shadow-brutal lg:sticky lg:top-32 lg:block">
@@ -246,7 +246,7 @@ function Index() {
 
       {/* Footer */}
       <footer className="mt-10 border-t-2 bg-ink text-paper">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <p className="flex items-center gap-1 font-display text-2xl text-lime">CoerIna<Sparkles className="h-5 w-5" /></p>
             <p className="mt-1 font-hand">Your CORTIS Era Starts Here.</p>
@@ -270,7 +270,7 @@ function Index() {
             </a>
             <button onClick={shareStore} className="mt-3 flex items-center gap-1.5 text-sm hover:text-lime"><Share2 className="h-4 w-4" /> Share Store</button>
           </div>
-        </div>
+        </Reveal>
         <div className="border-t border-paper/20 px-4 py-4 text-center text-xs opacity-70">
           © 2026 CoerIna. Made with love for the fandom. · CORTIS-inspired merchandise · rating bersifat contoh
         </div>
@@ -301,6 +301,27 @@ function Index() {
       <ProductDialog product={open} onClose={() => navigate({ search: {}, resetScroll: false })} />
     </div>
   );
+}
+
+function Reveal({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={ref} className={`reveal ${inView ? "is-in" : ""} ${className ?? ""}`}>{children}</div>;
 }
 
 function Sticker({ children, className }: { children: string; className: string }) {
@@ -404,8 +425,8 @@ function ProductDialog({ product: p, onClose }: { product?: Product | undefined;
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto border-2 bg-background p-0 shadow-brutal-lg">
         <div className="grid md:grid-cols-2">
-          <div className="aspect-[4/5] border-b-2 bg-mint md:border-b-0 md:border-r-2">
-            <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+          <div className="aspect-[4/5] overflow-hidden border-b-2 bg-mint md:border-b-0 md:border-r-2">
+            <img key={p.id} src={p.image} alt={p.name} className="h-full w-full animate-fade object-cover" />
           </div>
           <div className="flex flex-col gap-3 p-5">
             <span className="w-fit rounded-full border-2 bg-paper px-2 py-0.5 text-[11px] font-bold uppercase">{p.category}</span>
