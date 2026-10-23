@@ -311,7 +311,7 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
+        if (e?.isIntersecting) {
           setInView(true);
           io.disconnect();
         }
