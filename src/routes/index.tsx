@@ -11,7 +11,7 @@ import { buildWhatsAppUrl, filterProducts, type SortKey } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { shareProduct, shareStore } from "@/components/shop/share";
-import cortisBanner from "@/assets/cortis-banner.jpg.asset.json";
+import cortisHeroBg from "@/assets/cortis-hero-bg.jpg.asset.json";
 
 const CHECKOUT_WA = "6281917351293";
 const CONTACT_WA = "6281234567899";
@@ -156,33 +156,25 @@ function Index() {
       </header>
 
       {/* Hero */}
-      <section className="relative border-b-2">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 md:grid-cols-2 md:py-16">
-          <div>
-            <p className="mb-3 inline-block -rotate-1 animate-rise border-2 bg-paper px-3 py-1 font-display text-xs">★ THE CORTIS MERCH EDIT</p>
+      <section className="relative overflow-hidden border-b-2 bg-ink text-paper">
+        <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+          <img src={cortisHeroBg.url} alt="" className="h-full w-full animate-zoom-in object-cover opacity-70" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/70 to-ink/30" />
+        </div>
+        <div className="relative mx-auto max-w-7xl px-4 py-16 md:py-24">
+          <div className="max-w-2xl">
+            <p className="mb-3 inline-block -rotate-1 animate-rise border-2 border-paper bg-ink px-3 py-1 font-display text-xs">★ THE CORTIS MERCH EDIT</p>
             <h1 className="font-display text-4xl leading-[0.95] sm:text-6xl lg:text-7xl">
               <span className="block animate-rise">YOUR FAVS.</span>
-              <span className="block animate-rise" style={{ animationDelay: "120ms" }}><span className="bg-lime px-1">YOUR STYLE.</span></span>
+              <span className="block animate-rise" style={{ animationDelay: "120ms" }}><span className="bg-lime px-1 text-ink">YOUR STYLE.</span></span>
               <span className="block animate-rise" style={{ animationDelay: "240ms" }}>YOUR ERA.</span>
             </h1>
-            <p className="mt-5 max-w-md animate-rise text-base" style={{ animationDelay: "360ms" }}>From everyday fits to collectible treasures. Find your CORTIS-inspired essentials at CoerIna.</p>
+            <p className="mt-5 max-w-md animate-rise text-base text-paper/85" style={{ animationDelay: "360ms" }}>From everyday fits to collectible treasures. Find your CORTIS-inspired essentials at CoerIna.</p>
             <div className="mt-6 flex animate-rise flex-wrap gap-3" style={{ animationDelay: "460ms" }}>
-              <button onClick={() => goCategory("all")} className="rounded-full border-2 bg-ink px-6 py-3 font-display text-sm text-paper transition-all hover:-translate-y-0.5 hover:bg-lime hover:text-ink hover:shadow-brutal">SHOP THE COLLECTION</button>
-              <button onClick={() => document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" })} className="rounded-full border-2 bg-paper px-6 py-3 font-display text-sm transition-all hover:-translate-y-0.5 hover:shadow-brutal">EXPLORE MERCH</button>
+              <button onClick={() => goCategory("all")} className="rounded-full border-2 border-lime bg-lime px-6 py-3 font-display text-sm text-ink transition-all hover:-translate-y-0.5 hover:shadow-brutal">SHOP THE COLLECTION</button>
+              <button onClick={() => document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" })} className="rounded-full border-2 border-paper bg-transparent px-6 py-3 font-display text-sm text-paper transition-all hover:-translate-y-0.5 hover:bg-paper hover:text-ink">EXPLORE MERCH</button>
             </div>
-            <p className="mt-6 animate-rise font-hand text-lg" style={{ animationDelay: "540ms" }}>made for the fandom ✶ CORTIS-inspired</p>
-          </div>
-          <div className="relative mx-auto w-full max-w-lg animate-rise" style={{ animationDelay: "150ms" }}>
-            <div className="relative -rotate-1 border-2 bg-paper p-2 shadow-brutal">
-              <div className="overflow-hidden border-2">
-                <img src={cortisBanner.url} alt="CORTIS — Color Outside The Lines" className="w-full animate-zoom-in object-cover" />
-              </div>
-              <span className="absolute -top-3 left-6 h-6 w-20 -rotate-3 bg-lime/70" />
-              <span className="absolute -bottom-3 right-6 h-6 w-20 rotate-2 bg-mint/70" />
-            </div>
-            <Sticker className="-right-3 -top-4 rotate-12 bg-lime">FAN FAVES</Sticker>
-            <Sticker className="-bottom-4 -left-2 -rotate-6 bg-mint">COLLECT YOUR ERA</Sticker>
-            <span className="absolute -left-5 top-1/3 z-40 font-display text-4xl">✶</span>
+            <p className="mt-6 animate-rise font-hand text-lg text-lime" style={{ animationDelay: "540ms" }}>made for the fandom ✶ CORTIS-inspired</p>
           </div>
         </div>
       </section>
