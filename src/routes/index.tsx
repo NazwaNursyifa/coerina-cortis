@@ -11,11 +11,7 @@ import { buildWhatsAppUrl, filterProducts, type SortKey } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { shareProduct, shareStore } from "@/components/shop/share";
-import lightstick from "@/assets/lightstick.png.asset.json";
 import cortisBanner from "@/assets/cortis-banner.jpg.asset.json";
-import kaos1 from "@/assets/ftkaos1.png.asset.json";
-import album from "@/assets/ftalbum.png.asset.json";
-import rajut from "@/assets/ftrajut.png.asset.json";
 
 const CHECKOUT_WA = "6281917351293";
 const CONTACT_WA = "6281234567899";
@@ -303,14 +299,6 @@ function Index() {
   );
 }
 
-function Collage({ src, className, tape }: { src: string; className: string; tape?: boolean }) {
-  return (
-    <div className={`absolute aspect-[4/5] border-2 bg-paper p-1.5 shadow-brutal ${className}`}>
-      {tape && <span className="absolute -top-3 left-1/2 h-5 w-14 -translate-x-1/2 rotate-[-4deg] bg-mint/80" />}
-      <img src={src} alt="" className="h-full w-full object-cover" />
-    </div>
-  );
-}
 function Sticker({ children, className }: { children: string; className: string }) {
   return <span className={`absolute z-40 rounded-full border-2 px-3 py-1 font-display text-[10px] shadow-brutal sm:text-xs ${className}`}>{children}</span>;
 }
