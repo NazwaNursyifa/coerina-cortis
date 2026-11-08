@@ -14,16 +14,120 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      products: {
+        Row: {
+          badge: string | null
+          benefits: string
+          category: string
+          created_at: string
+          description: string
+          featured: number
+          free_shipping: boolean
+          full_description: string
+          id: string
+          image: string
+          image_path: string | null
+          name: string
+          price: number
+          published: boolean
+          rating: number
+          review_count: number
+          stock: number | null
+          updated_at: string
+        }
+        Insert: {
+          badge?: string | null
+          benefits?: string
+          category: string
+          created_at?: string
+          description?: string
+          featured?: number
+          free_shipping?: boolean
+          full_description?: string
+          id?: string
+          image: string
+          image_path?: string | null
+          name: string
+          price: number
+          published?: boolean
+          rating?: number
+          review_count?: number
+          stock?: number | null
+          updated_at?: string
+        }
+        Update: {
+          badge?: string | null
+          benefits?: string
+          category?: string
+          created_at?: string
+          description?: string
+          featured?: number
+          free_shipping?: boolean
+          full_description?: string
+          id?: string
+          image?: string
+          image_path?: string | null
+          name?: string
+          price?: number
+          published?: boolean
+          rating?: number
+          review_count?: number
+          stock?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string
+          created_at: string
+          display_name: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string
+          created_at?: string
+          display_name?: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string
+          created_at?: string
+          display_name?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_store_admin: { Args: never; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +254,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const
