@@ -38,6 +38,11 @@ export interface Product {
   description: string;
   badge?: Badge | undefined;
   featured: number;
+  fullDescription?: string;
+  benefits?: string;
+  stock?: number | null;
+  imagePath?: string | null;
+  published?: boolean;
 }
 
 type Row = [name: string, price: number, rating: number, reviews: number, free: boolean, date: string, badge?: Badge];

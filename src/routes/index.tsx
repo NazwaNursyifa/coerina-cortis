@@ -1,4 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { catalogOptions } from "@/lib/product-query";
+import { AccountControl } from "@/components/shop/AccountControl";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Heart, Menu, MessageCircle, Minus, Plus, Search, Share2, ShoppingBag, SlidersHorizontal, Sparkles, Star, Trash2, Truck, X,
@@ -6,7 +9,7 @@ import {
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { CATEGORIES, PRODUCTS, formatRp, unitOf, type Category, type Product } from "@/lib/products";
+import { CATEGORIES, formatRp, unitOf, type Category, type Product } from "@/lib/products";
 import { buildWhatsAppUrl, filterProducts, type SortKey } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { ProductCard } from "@/components/shop/ProductCard";
@@ -17,6 +20,7 @@ const CHECKOUT_WA = "6281917351293";
 const CONTACT_WA = "6281234567899";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   validateSearch: (s: Record<string, unknown>): { product?: string } =>
     typeof s["product"] === "string" ? { product: s["product"] } : {},
   head: () => ({
@@ -42,6 +46,7 @@ const fmtInput = (v: string) => {
 };
 
 function Index() {
+  const { data: PRODUCTS } = useSuspenseQuery(catalogOptions);
   const { product: productId } = Route.useSearch();
   const navigate = useNavigate({ from: "/" });
   const { cart, favs } = useStore();
@@ -60,7 +65,7 @@ function Index() {
 
   const results = useMemo(
     () => filterProducts(PRODUCTS, { query, category, sort, freeOnly, min: price.min, max: price.max }),
-    [query, category, sort, freeOnly, price],
+    [PRODUCTS, query, category, sort, freeOnly, price],
   );
   const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
   const open = PRODUCTS.find((p) => p.id === productId);
@@ -146,6 +151,7 @@ function Index() {
             <ShoppingBag key={cartCount} className={`h-5 w-5 ${cartCount ? "animate-pop" : ""}`} />
             {cartCount > 0 && <span key={`n-${cartCount}`} className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 animate-bounce-in place-items-center rounded-full border-2 bg-ink px-1 text-[10px] font-bold text-paper">{cartCount}</span>}
           </button>
+          <AccountControl />
         </div>
         <nav className="mx-auto hidden max-w-7xl gap-5 px-4 pb-2 text-sm font-bold lg:flex">
           {CATEGORIES.map((c) => (
@@ -329,6 +335,7 @@ function Chip({ active, onClick, icon, label, count }: { active: boolean; onClic
 }
 
 function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const { data: PRODUCTS } = useSuspenseQuery(catalogOptions);
   const { cart, setQty, remove } = useStore();
   const items = Object.entries(cart).map(([id, qty]) => ({ p: PRODUCTS.find((x) => x.id === id), qty })).filter((i): i is { p: Product; qty: number } => !!i.p);
   const subtotal = items.reduce((s, i) => s + i.p.price * i.qty, 0);
@@ -378,6 +385,7 @@ function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: bo
 }
 
 function FavSheet({ open, onOpenChange, onOpenProduct }: { open: boolean; onOpenChange: (v: boolean) => void; onOpenProduct: (p: Product) => void }) {
+  const { data: PRODUCTS } = useSuspenseQuery(catalogOptions);
   const { favs, toggleFav, add } = useStore();
   const items = PRODUCTS.filter((p) => favs.includes(p.id));
   return (
@@ -426,6 +434,9 @@ function ProductDialog({ product: p, onClose }: { product?: Product | undefined;
             <div className="flex items-center gap-1 text-sm"><Star className="h-4 w-4" fill="currentColor" /><b>{p.rating}</b><span className="text-muted-foreground">({p.reviewCount} ulasan · contoh)</span></div>
             <p className="font-display text-2xl">{formatRp(p.price)} <span className="font-sans text-sm font-normal text-muted-foreground">{unitOf(p.category)}</span></p>
             <p className="text-sm">{p.description}</p>
+            {p.fullDescription && <p className="whitespace-pre-line text-sm">{p.fullDescription}</p>}
+            {p.benefits && <div><h3 className="text-sm font-bold">Manfaat</h3><p className="whitespace-pre-line text-sm">{p.benefits}</p></div>}
+            {p.stock != null && <p className="text-sm text-muted-foreground">Stok: {p.stock}</p>}
             <p className="flex items-center gap-1.5 text-sm font-bold"><Truck className="h-4 w-4" />{p.freeShipping ? "Gratis Ongkir" : "Ongkir dikonfirmasi penjual"}</p>
             <div className="mt-auto grid gap-2 pt-2">
               <button onClick={() => { add(p.id); toast.success(`${p.name} masuk keranjang!`); }} className="flex items-center justify-center gap-2 rounded-full border-2 bg-lime py-3 font-display text-sm hover:shadow-brutal"><ShoppingBag className="h-4 w-4" />Add to Cart</button>
