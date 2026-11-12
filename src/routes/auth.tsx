@@ -4,6 +4,7 @@ import { ArrowLeft, LogIn, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { AFTER_LOGIN_KEY } from "@/lib/shop-config";
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [
     { title: "Login Google — CoerIna" }, { name: "description", content: "Masuk dengan Google untuk mengakses akun CoerIna." },
@@ -16,7 +17,12 @@ function AuthPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => { if (ready && user) void navigate({ to: "/admin", replace: true }); }, [ready, user, navigate]);
+  useEffect(() => {
+    if (!ready || !user) return;
+    const next = sessionStorage.getItem(AFTER_LOGIN_KEY);
+    sessionStorage.removeItem(AFTER_LOGIN_KEY);
+    void navigate({ to: next === "/checkout" ? "/checkout" : "/akun", replace: true });
+  }, [ready, user, navigate]);
   useEffect(() => {
     const params = new URLSearchParams(window.location.hash.slice(1));
     if (params.has("error")) setError("Login Google tidak berhasil. Silakan coba lagi.");
@@ -31,7 +37,8 @@ function AuthPage() {
     <div className="mx-auto max-w-md px-6 py-24">
       <p className="mb-3 font-mono text-xs uppercase text-muted-foreground">CoerIna / Akun</p>
       <h1 className="font-display text-3xl">Selamat datang.</h1>
-      <Button onClick={login} disabled={busy || !ready} variant="secondary" size="lg" className="mt-8 w-full"><LogIn />{busy ? "Menghubungkan…" : "Login dengan Google"}</Button>
+      <p className="mt-2 text-sm text-muted-foreground">Masuk dengan akun Gmail untuk checkout dan menyimpan alamat pengirimanmu.</p>
+      <Button onClick={login} disabled={busy || !ready} variant="secondary" size="lg" className="mt-8 w-full"><LogIn />{busy ? "Menghubungkan…" : "Masuk dengan Gmail"}</Button>
       {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
       <Button variant="link" asChild className="mt-6 px-0"><Link to="/"><ArrowLeft /> Kembali ke toko</Link></Button>
     </div>

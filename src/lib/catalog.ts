@@ -64,3 +64,32 @@ export function buildWhatsAppUrl(phone: string, items: { name: string; price: nu
   ].join("\n");
   return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
 }
+
+export interface Buyer { name: string; phone: string; address: string; note?: string; email?: string }
+
+export function buildOrderMessage(items: { name: string; price: number; qty: number }[], buyer: Buyer) {
+  const fmt = (n: number) => "Rp" + n.toLocaleString("id-ID");
+  const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const qty = items.reduce((s, i) => s + i.qty, 0);
+  return [
+    "Halo CoerIna! Saya ingin checkout pesanan:",
+    "",
+    "*RINCIAN PEMBELIAN*",
+    ...items.map((i, idx) => `${idx + 1}. ${i.name}\n   ${i.qty} x ${fmt(i.price)} = ${fmt(i.price * i.qty)}`),
+    "",
+    `Jumlah barang: ${qty}`,
+    `*TOTAL CHECKOUT: ${fmt(total)}*`,
+    "(belum termasuk ongkir)",
+    "",
+    "*DATA PEMBELI*",
+    `Nama: ${buyer.name}`,
+    `No. HP: ${buyer.phone}`,
+    ...(buyer.email ? [`Email: ${buyer.email}`] : []),
+    `Alamat: ${buyer.address}`,
+    ...(buyer.note?.trim() ? [`Catatan: ${buyer.note.trim()}`] : []),
+    "",
+    "Mohon konfirmasi ongkir & pembayarannya. Terima kasih!",
+  ].join("\n");
+}
+
+export const waLink = (phone: string, msg: string) => `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;

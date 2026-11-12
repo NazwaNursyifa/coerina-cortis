@@ -1,0 +1,2 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS phone text NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS address text NOT NULL DEFAULT '';
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_phone_len CHECK (length(phone) <= 20), ADD CONSTRAINT profiles_address_len CHECK (length(address) <= 500), ADD CONSTRAINT profiles_name_len CHECK (length(display_name) <= 100);

@@ -38,3 +38,14 @@ describe("catalog", () => {
     expect(buildWhatsAppUrl("6281917351293", [{ name: "A", price: 1000, qty: 2 }])).toMatch(/^https:\/\/wa\.me\/6281917351293\?text=/);
   });
 });
+
+import { buildOrderMessage } from "@/lib/catalog";
+describe("order message", () => {
+  it("includes items, total and buyer details", () => {
+    const m = buildOrderMessage([{ name: "A", price: 1000, qty: 2 }, { name: "B", price: 500, qty: 1 }], { name: "Nia", phone: "0812", address: "Jl. X" });
+    expect(m).toContain("2 x Rp1.000 = Rp2.000");
+    expect(m).toContain("TOTAL CHECKOUT: Rp2.500");
+    expect(m).toContain("Nama: Nia");
+    expect(m).toContain("Alamat: Jl. X");
+  });
+});
