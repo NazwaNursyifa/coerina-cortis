@@ -29,7 +29,7 @@ function Akun() {
 
   const save = async () => {
     if (!user) return;
-    if (f.phone && !validPhone(f.phone)) return toast.error("Nomor HP tidak valid.");
+    if (f.phone && !validPhone(f.phone)) { toast.error("Nomor HP tidak valid."); return; }
     try { await saveProfile(user.id, f); toast.success("Profil disimpan."); void qc.invalidateQueries({ queryKey: ["profile", user.id] }); }
     catch { toast.error("Gagal menyimpan profil."); }
   };

@@ -37,9 +37,9 @@ function Checkout() {
 
   const send = async () => {
     if (!user) return;
-    if (!f.name.trim() || !f.address.trim()) return toast.error("Lengkapi nama dan alamat pengiriman.");
-    if (!validPhone(f.phone)) return toast.error("Nomor HP tidak valid (contoh: 081234567890).");
-    if (f.address.length > 500 || f.name.length > 100 || f.note.length > 300) return toast.error("Teks terlalu panjang.");
+    if (!f.name.trim() || !f.address.trim()) { toast.error("Lengkapi nama dan alamat pengiriman."); return; }
+    if (!validPhone(f.phone)) { toast.error("Nomor HP tidak valid (contoh: 081234567890)."); return; }
+    if (f.address.length > 500 || f.name.length > 100 || f.note.length > 300) { toast.error("Teks terlalu panjang."); return; }
     const win = window.open("", "_blank");
     setBusy(true);
     try {

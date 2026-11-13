@@ -14,3 +14,4 @@
 - Role assignments are isolated from editable profiles; Google identity, confirmed email and protected role are all required by database authorization.
 - Product images use a private Storage bucket and expiring read URLs because workspace policy blocks public buckets; uploads enforce JPEG/PNG/WebP and 5 MB, with cleanup on replacement/deletion.
 - A single root auth provider owns session events; function middleware attaches bearer tokens and sign-out clears private query caches before navigation.
+- Storefront is an app-style shell (AppShell bottom tabs): / product grid, /beranda, /kontak, /keranjang public; /checkout and /akun under _authenticated; checkout builds the WhatsApp order message via buildOrderMessage. Why: keeps buyer data behind login and one message format.
