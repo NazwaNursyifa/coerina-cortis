@@ -41,7 +41,9 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
     rows.push(...data);
     if (data.length < 500) break;
   }
-  return mapProducts(client, rows);
+  // Storage reads are admin-only; sign links server-side, and only for published rows fetched above.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return mapProducts(supabaseAdmin, rows);
 });
 
 export const getAdminData = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
