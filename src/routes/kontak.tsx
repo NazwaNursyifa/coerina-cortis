@@ -25,7 +25,7 @@ function Kontak() {
         <h1 className="font-display text-2xl">HUBUNGI KAMI</h1>
         <div className="flex items-start gap-3 rounded-xl border-2 bg-card p-4">
           <Phone className="mt-0.5 h-5 w-5" />
-          <div><p className="font-bold">Kak Awa</p><p className="text-sm">081234567899</p></div>
+          <div><p className="font-bold">Kak Awa</p><p className="text-sm">081917351293</p></div>
         </div>
         <div className="flex items-start gap-3 rounded-xl border-2 bg-card p-4">
           <MapPin className="mt-0.5 h-5 w-5" />
