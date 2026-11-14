@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.lovable.coerina_cortis.twa",
+        "sha256_cert_fingerprints": ["9B:C9:90:12:A2:A1:5C:58:6F:97:DF:D5:C1:0F:C5:D3:90:4F:51:DC:EE:34:49:65:7A:07:4F:8D:72:91:1D:57"]
+      }
+    }]
